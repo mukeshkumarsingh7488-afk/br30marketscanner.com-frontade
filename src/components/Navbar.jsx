@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { NavLink, useNavigate, useSearchParams } from "react-router-dom";
-import { LogOut, Moon, Sun } from "lucide-react";
+import { LogOut, Moon, Sun, Copy, Check } from "lucide-react";
 import Swal from "sweetalert2";
 import logoDarkGreen from "../assets/logo-dark-Green.png";
 import logoLightPurple from "../assets/logo-light-Purple.png";
@@ -126,6 +126,7 @@ export default function Navbar() {
   const [alertOpen, setAlertOpen] = useState(false);
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const [alerts, setAlerts] = useState([]);
+  const [copiedSymbol, setCopiedSymbol] = useState("");
   const [, setTick] = useState(0);
   const [theme, setTheme] = useState(() => localStorage.getItem("br30ScannerTheme") || "dark");
 
@@ -201,6 +202,44 @@ export default function Navbar() {
     if (isOptionMarket(alert?.market)) return;
     if (!alert?.tradingViewUrl) return;
     window.open(alert.tradingViewUrl, "_blank", "noopener,noreferrer");
+  };
+
+  const copySymbol = async (symbol) => {
+    if (!symbol) return;
+
+    try {
+      await navigator.clipboard.writeText(symbol);
+
+      setCopiedSymbol(symbol);
+
+      setTimeout(() => {
+        setCopiedSymbol("");
+      }, 1500);
+    } catch (error) {
+      try {
+        const textArea = document.createElement("textarea");
+        textArea.value = symbol;
+        textArea.style.position = "fixed";
+        textArea.style.opacity = "0";
+
+        document.body.appendChild(textArea);
+        textArea.focus();
+        textArea.select();
+
+        const copied = document.execCommand("copy");
+        document.body.removeChild(textArea);
+
+        if (!copied) throw new Error("Copy failed");
+
+        setCopiedSymbol(symbol);
+
+        setTimeout(() => {
+          setCopiedSymbol("");
+        }, 1500);
+      } catch (fallbackError) {
+        console.error("Copy failed:", fallbackError);
+      }
+    }
   };
 
   const logout = async () => {
@@ -440,9 +479,38 @@ export default function Navbar() {
                   const optionAlert = isOptionMarket(a.market);
 
                   return (
-                    <button type="button" className={`alertItem ${optionAlert ? "optionAlert" : ""}`} key={`${a.symbol || "alert"}-${i}`} onClick={() => openAlertChart(a)} title={optionAlert ? "Option chart disabled" : "Open TradingView"}>
+                    <div
+                      className={`alertItem ${optionAlert ? "optionAlert" : ""}`}
+                      key={`${a.symbol || "alert"}-${i}`}
+                      role="button"
+                      tabIndex={0}
+                      onClick={() => openAlertChart(a)}
+                      onKeyDown={(e) => {
+                        if (e.key === "Enter" || e.key === " ") {
+                          e.preventDefault();
+                          openAlertChart(a);
+                        }
+                      }}
+                      title={optionAlert ? "Option chart disabled" : "Open TradingView"}
+                    >
                       <div className="alertTop">
-                        <strong>{a.symbol}</strong>
+                        <div className="symbolNameRow">
+                          <strong>{a.symbol}</strong>
+
+                          <button
+                            type="button"
+                            className="symbolCopyBtn"
+                            title={copiedSymbol === a.symbol ? "Copied!" : `Copy ${a.symbol}`}
+                            aria-label={copiedSymbol === a.symbol ? "Copied!" : `Copy ${a.symbol}`}
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              copySymbol(a.symbol);
+                            }}
+                          >
+                            {copiedSymbol === a.symbol ? <Check size={15} /> : <Copy size={15} />}
+                          </button>
+                        </div>
+
                         <span className={String(a.call).includes("BUY") ? "buyAlert" : "sellAlert"}>{a.call}</span>
                       </div>
 
@@ -451,7 +519,7 @@ export default function Navbar() {
                         <span className="dotSep">•</span>
                         <span>{a.time}</span>
                       </div>
-                    </button>
+                    </div>
                   );
                 })
               )}

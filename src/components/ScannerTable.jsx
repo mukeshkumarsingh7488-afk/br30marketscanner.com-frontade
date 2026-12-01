@@ -324,11 +324,9 @@ export default function ScannerTable({ rows = [], market = "future-stock", lastU
                             <div className="symbolDisplayName">{displaySymbol}</div>
                           )}
 
-                          {isOptionMarket(normalizedMarket) && (
-                            <button type="button" className="symbolCopyBtn" title={copiedSymbol === displaySymbol ? "Copied!" : `Copy ${displaySymbol}`} aria-label={copiedSymbol === displaySymbol ? "Copied!" : `Copy ${displaySymbol}`} onClick={() => copySymbol(displaySymbol)}>
-                              {copiedSymbol === displaySymbol ? <Check size={15} /> : <Copy size={15} />}
-                            </button>
-                          )}
+                          <button type="button" className="symbolCopyBtn" title={copiedSymbol === displaySymbol ? "Copied!" : `Copy ${displaySymbol}`} aria-label={copiedSymbol === displaySymbol ? "Copied!" : `Copy ${displaySymbol}`} onClick={() => copySymbol(displaySymbol)}>
+                            {copiedSymbol === displaySymbol ? <Check size={15} /> : <Copy size={15} />}
+                          </button>
                         </div>
 
                         {displayName && <small className="expiryText">{displayName}</small>}
