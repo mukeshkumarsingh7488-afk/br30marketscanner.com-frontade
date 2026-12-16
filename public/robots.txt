@@ -1,20 +1,20 @@
 User-agent: *
 
-Allow: /
-Allow: /documentation
-Allow: /changelog
-Allow: /roadmap
-Allow: /release-notes
-Allow: /api-access
-Allow: /privacy-policy
-Allow: /terms-and-conditions
-Allow: /refund-policy
-Allow: /disclaimer
-Allow: /contact
-Allow: /login
-Allow: /register
-Allow: /forgot-password
-Allow: /subscription
+Disallow: /
+Disallow: /documentation
+Disallow: /changelog
+Disallow: /roadmap
+Disallow: /release-notes
+Disallow: /api-access
+Disallow: /privacy-policy
+Disallow: /terms-and-conditions
+Disallow: /refund-policy
+Disallow: /disclaimer
+Disallow: /contact
+Disallow: /login
+Disallow: /register
+Disallow: /forgot-password
+Disallow: /subscription
 
 Disallow: /admin-dashboard
 Disallow: /admin-users
